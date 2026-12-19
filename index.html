@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CarView 3D — معرض السيارات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Default Theme: Red & Black */
+    :root {
+      --body-bg: radial-gradient(circle at 50% 20%, #18090b 0%, #050506 60%);
+      --bg-phone: #0a0a0c;
+      --phone-ring: rgba(220, 38, 38, 0.38);
+      --viewport-bg: radial-gradient(circle at 50% 40%, rgba(220, 38, 38, 0.14) 0%, rgba(18, 18, 22, 0.96) 52%, #070709 100%);
+      --sheet-bg: #0f0f12;
+      --nav-bg: #09090b;
+      --surface: #18181d;
+      --surface-hover: #212128;
+      --float-bg: rgba(16, 16, 20, 0.88);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #ffffff;
+      --muted: #9898a3;
+      --desc-text: #d4d4dc;
+      --accent: #dc2626;
+      --accent-bright: #ef4444;
+      --accent-text: #f87171;
+      --accent-soft: rgba(220, 38, 38, 0.15);
+      --accent-border: rgba(220, 38, 38, 0.38);
+      --btn-primary-bg: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      --btn-primary-text: #ffffff;
+      --btn-primary-shadow: 0 8px 24px rgba(220, 38, 38, 0.28);
+      --shadow-float: 0 6px 20px rgba(0, 0, 0, 0.55);
+      --shadow-sheet: 0 -10px 32px rgba(0, 0, 0, 0.65);
+      --handle-bg: rgba(255, 255, 255, 0.22);
+      --home-bar: rgba(255, 255, 255, 0.35);
+      --loader-bg: rgba(10, 10, 12, 0.94);
+      --spinner-track: rgba(255, 255, 255, 0.12);
+      --card-bg: #141418;
+    }
+
+    /* Uber Classic Theme: Black & White */
+    body[data-theme="bw"] {
+      --body-bg: #141414;
+      --bg-phone: #ffffff;
+      --phone-ring: #333333;
+      --viewport-bg: radial-gradient(circle at 50% 42%, #ffffff 0%, #eceef2 72%, #dfe3ea 100%);
+      --sheet-bg: #ffffff;
+      --nav-bg: #ffffff;
+      --surface: #f3f3f3;
+      --surface-hover: #e7e7e7;
+      --float-bg: rgba(255, 255, 255, 0.94);
+      --border: #e6e6e6;
+      --border-strong: #d4d4d4;
+      --text: #000000;
+      --muted: #5e5e5e;
+      --desc-text: #333333;
+      --accent: #000000;
+      --accent-bright: #000000;
+      --accent-text: #000000;
+      --accent-soft: #efefef;
+      --accent-border: #cccccc;
+      --btn-primary-bg: #000000;
+      --btn-primary-text: #ffffff;
+      --btn-primary-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+      --shadow-float: 0 4px 16px rgba(0, 0, 0, 0.12);
+      --shadow-sheet: 0 -6px 28px rgba(0, 0, 0, 0.12);
+      --handle-bg: #d4d4d4;
+      --home-bar: #000000;
+      --loader-bg: rgba(255, 255, 255, 0.94);
+      --spinner-track: #e5e5e5;
+      --card-bg: #f8f8f8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: var(--body-bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Mobile Phone Shell */
+    .phone-frame {
+      position: relative;
+      width: 393px;
+      height: min(852px, 96dvh);
+      background: var(--bg-phone);
+      border-radius: 44px;
+      box-shadow:
+        0 0 0 9px #141417,
+        0 0 0 11px var(--phone-ring),
+        0 30px 90px rgba(0, 0, 0, 0.78);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        background: var(--bg-phone);
+      }
+      .phone-frame {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .status-bar,
+      .home-indicator {
+        display: none !important;
+      }
+    }
+
+    /* Status Bar */
+    .status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      padding: 12px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      z-index: 45;
+      pointer-events: none;
+    }
+
+    .dynamic-island {
+      width: 104px;
+      height: 26px;
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 99px;
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    /* =========================================
+       SCREEN 1: EXTERNAL CAR MENU (HOME SCREEN)
+       ========================================= */
+    .home-screen {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-phone);
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      padding-top: 52px;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, background 0.25s ease;
+    }
+
+    @media (max-width: 480px) {
+      .home-screen {
+        padding-top: 16px;
+      }
+    }
+
+    .home-screen.hidden {
+      transform: translateX(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .home-header {
+      padding: 4px 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .home-brand h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .home-brand p {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .home-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .home-controls {
+      padding: 0 20px 12px;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 99px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+    }
+
+    .home-cars-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 20px 20px;
+    }
+
+    .home-cars-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .home-cars-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 99px;
+    }
+
+    .car-menu-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .car-menu-card:hover {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .car-menu-card:active {
+      transform: scale(0.985);
+    }
+
+    .car-card-top {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .car-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      color: var(--text);
+    }
+
+    .car-thumb svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .car-color-dot {
+      position: absolute;
+      bottom: -4px;
+      left: -4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2.5px solid var(--card-bg);
+    }
+
+    .car-card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .car-card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .car-card-spec {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .car-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .car-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .car-badge-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-border);
+    }
+
+    .car-badge-subtle {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .enter-3d-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .enter-3d-label svg {
+      width: 16px;
+      height: 16px;
+      color: var(--accent-bright);
+    }
+
+    .home-footer-upload {
+      padding: 12px 20px 8px;
+      border-top: 1px solid var(--border);
+      background: var(--nav-bg);
+    }
+
+    /* =========================================
+       SCREEN 2: 3D CAR INSPECTOR SCREEN
+       ========================================= */
+    .viewer-screen {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+    }
+
+    .viewport-area {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 42%;
+      background: var(--viewport-bg);
+      overflow: hidden;
+      transition: background 0.25s ease;
+    }
+
+    #canvas-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    .floating-top {
+      position: absolute;
+      top: 50px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    @media (max-width: 480px) {
+      .floating-top {
+        top: 14px;
+      }
+    }
+
+    .floating-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .circle-btn {
+      pointer-events: auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--float-bg);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-float);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .circle-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .circle-btn:active {
+      transform: scale(0.93);
+    }
+
+    .floating-pill {
+      pointer-events: auto;
+      background: var(--float-bg);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 99px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .floating-pill.active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+      box-shadow: var(--btn-primary-shadow);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+    }
+
+    .floating-pill.active .live-dot {
+      background: #ffffff;
+    }
+
+    .floating-bottom-canvas {
+      position: absolute;
+      bottom: 28px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .mini-chip {
+      pointer-events: auto;
+      background: var(--float-bg);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 99px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .mini-chip svg {
+      width: 14px;
+      height: 14px;
+      color: var(--accent-bright);
+    }
+
+    .mini-chip.active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+    }
+
+    .mini-chip.active svg {
+      color: #ffffff;
+    }
+
+    .bottom-sheet {
+      position: relative;
+      background: var(--sheet-bg);
+      border-top: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      box-shadow: var(--shadow-sheet);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      height: 46%;
+      transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+      margin-top: -18px;
+    }
+
+    .bottom-sheet.expanded {
+      height: 68%;
+    }
+
+    .sheet-handle-wrap {
+      padding: 10px 0 6px;
+      display: flex;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--handle-bg);
+    }
+
+    .sheet-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 18px 12px;
+    }
+
+    .sheet-content::-webkit-scrollbar {
+      width: 4px;
+    }
+    .sheet-content::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 99px;
+    }
+
+    .uber-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 10px 15px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .uber-search:focus-within {
+      border-color: var(--accent);
+    }
+
+    .uber-search svg {
+      color: var(--accent-bright);
+      flex-shrink: 0;
+    }
+
+    .uber-search input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .uber-search input::placeholder {
+      color: var(--muted);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-heading h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .section-heading span {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .part-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .part-card:hover {
+      background: var(--surface);
+    }
+
+    .part-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .part-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .part-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .part-card.selected .part-icon {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+    }
+
+    .part-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .part-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .part-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .part-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .part-pill.internal {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent-border);
+    }
+
+    .detail-view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: slideIn 0.2s ease;
+    }
+
+    .detail-view.visible {
+      display: flex;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .detail-meta h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .detail-meta span {
+      font-size: 12px;
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .detail-desc {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--desc-text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 14px;
+    }
+
+    .uber-btn-primary {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      border: none;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--btn-primary-shadow);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .uber-btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .uber-btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .uber-btn-secondary {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .uber-btn-secondary:hover {
+      background: var(--surface-hover);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    .slider-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .slider-row .val {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      padding: 2px 9px;
+      border-radius: 99px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-bright);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn svg {
+      width: 16px;
+      height: 16px;
+      color: var(--accent-bright);
+      flex-shrink: 0;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .theme-option {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .theme-option.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .theme-preview {
+      width: 44px;
+      height: 24px;
+      border-radius: 99px;
+      display: flex;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+    }
+
+    .theme-preview span {
+      flex: 1;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .color-dot {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 2px solid rgba(128, 128, 128, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .color-dot.active {
+      border-color: var(--text);
+      box-shadow: 0 0 0 2px var(--sheet-bg), 0 0 0 4px var(--accent-bright);
+      transform: scale(1.08);
+    }
+
+    .bottom-nav {
+      border-top: 1px solid var(--border);
+      background: var(--nav-bg);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px 6px;
+      z-index: 25;
+      transition: background 0.25s ease;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .nav-item.active {
+      color: var(--accent-bright);
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .home-indicator {
+      height: 18px;
+      background: var(--nav-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s ease;
+    }
+
+    .home-indicator span {
+      width: 128px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--home-bar);
+    }
+
+    #loader {
+      position: absolute;
+      inset: 0;
+      background: var(--loader-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 28;
+      transition: opacity 0.3s ease;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--spinner-track);
+      border-top-color: var(--accent-bright);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .loader-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    #file-input {
+      display: none;
+    }
+  </style>
+</head>
+<body data-theme="red-black">
+  <div class="phone-frame" id="phone-frame">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span id="clock-time">7:45</span>
+      <div class="dynamic-island"></div>
+      <div class="status-icons">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <circle cx="12" cy="19.5" r="1" fill="currentColor"/>
+        </svg>
+        <svg viewBox="0 0 24 24" width="18" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="17" height="12" rx="2.5"/>
+          <rect x="4.5" y="8.5" width="11" height="7" rx="1" fill="currentColor" stroke="none"/>
+          <line x1="22" y1="10" x2="22" y2="14"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- =====================================
+         SCREEN 1: EXTERNAL CAR SELECTION MENU
+         ===================================== -->
+    <div class="home-screen" id="home-screen">
+      <header class="home-header">
+        <div class="home-brand">
+          <h1>اختر سيارتك</h1>
+          <p>استعرض السيارة ثلاثية الأبعاد وقطعها الداخلية</p>
+        </div>
+        <div class="home-header-actions">
+          <button class="circle-btn" id="btn-theme-home" title="تبديل النمط (أحمر وأسود / أسود وأبيض)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 3v18"/>
+              <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="home-controls">
+        <div class="uber-search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="home-search-input" placeholder="ابحث عن سيارة... (Ferrari, Pista, GT)" />
+        </div>
+
+        <div class="filter-chips" id="filter-chips">
+          <button class="filter-chip active" data-filter="all">الكل (5)</button>
+          <button class="filter-chip" data-filter="رياضية">رياضية</button>
+          <button class="filter-chip" data-filter="حلبة">حلبة</button>
+          <button class="filter-chip" data-filter="فاخرة">فاخرة</button>
+          <button class="filter-chip" data-filter="هجينة">هجينة</button>
+        </div>
+      </div>
+
+      <div class="home-cars-scroll" id="home-cars-list"></div>
+
+      <div class="home-footer-upload">
+        <button class="uber-btn-secondary" id="btn-upload-home">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>أو ارفع مجسم سيارة خاص (.GLB)</span>
+        </button>
+      </div>
+      <div class="home-indicator"><span></span></div>
+    </div>
+
+    <!-- =====================================
+         SCREEN 2: 3D CAR INSPECTOR SCREEN
+         ===================================== -->
+    <div class="viewer-screen" id="viewer-screen">
+      <div class="viewport-area" id="viewport-area">
+        <div id="canvas-container"></div>
+
+        <div id="loader">
+          <div class="spinner"></div>
+          <div class="loader-title" id="loader-text">جاري تجهيز المجسم ثلاثي الأبعاد</div>
+          <div class="loader-sub" id="loader-sub">تحميل السيارة والقطع الداخلية...</div>
+        </div>
+
+        <div class="floating-top">
+          <div class="floating-group">
+            <button class="circle-btn" id="btn-back-home" title="العودة لقائمة السيارات">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+          </div>
+
+          <button class="floating-pill" id="btn-xray">
+            <span class="live-dot"></span>
+            <span id="xray-label">رؤية الداخل (X-Ray)</span>
+          </button>
+
+          <div class="floating-group">
+            <button class="circle-btn" id="btn-theme-quick" title="تبديل النمط (أحمر وأسود / أسود وأبيض)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 3v18"/>
+                <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="floating-bottom-canvas">
+          <button class="mini-chip" id="btn-quick-explode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+              <polyline points="2 17 12 22 22 17"/>
+              <polyline points="2 12 12 17 22 12"/>
+            </svg>
+            <span>تفكيك 3D</span>
+          </button>
+
+          <button class="mini-chip" id="btn-reset" title="إعادة ضبط الكاميرا">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span id="car-badge-text">Ferrari 458 Italia</span>
+          </button>
+        </div>
+      </div>
+
+      <section class="bottom-sheet" id="bottom-sheet">
+        <div class="sheet-handle-wrap" id="sheet-handle" title="تكبير أو تصغير القائمة">
+          <div class="sheet-handle"></div>
+        </div>
+
+        <div class="sheet-content">
+          <div class="tab-panel active" id="tab-parts">
+            <div id="parts-list-view">
+              <div class="uber-search">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="text" id="search-input" placeholder="ابحث عن قطعة... (محرك، بطارية، عادم)" />
+              </div>
+
+              <div class="section-heading">
+                <h2>قطع السيارة</h2>
+                <span id="parts-count">0 قطعة</span>
+              </div>
+
+              <div id="parts-list"></div>
+            </div>
+
+            <div class="detail-view" id="detail-view">
+              <div class="detail-header">
+                <button class="back-btn" id="btn-back-list" title="العودة للقائمة">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"/>
+                  </svg>
+                </button>
+                <div class="detail-meta">
+                  <h3 id="insp-title">اسم القطعة</h3>
+                  <span id="insp-category">قطعة داخلية</span>
+                </div>
+              </div>
+
+              <p class="detail-desc" id="insp-desc"></p>
+
+              <button class="uber-btn-primary" id="btn-isolate">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  <line x1="11" y1="8" x2="11" y2="14"/>
+                  <line x1="8" y1="11" x2="14" y2="11"/>
+                </svg>
+                <span id="btn-isolate-text">عزل القطعة ومعاينتها 3D</span>
+              </button>
+              <button class="uber-btn-secondary" id="btn-show-all">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span>إظهار السيارة بالكامل</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-controls">
+            <div class="section-heading">
+              <h2>التحكم بالمجسم</h2>
+              <span>معاينة تفاعلية</span>
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-row">
+                <span>شفافية الهيكل الخارجي</span>
+                <span class="val" id="opacity-val">100%</span>
+              </div>
+              <input type="range" id="slider-opacity" min="0" max="100" value="100" />
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-row">
+                <span>تفكيك القطع (Exploded View)</span>
+                <span class="val" id="explode-val">0%</span>
+              </div>
+              <input type="range" id="slider-explode" min="0" max="100" value="0" />
+            </div>
+
+            <div class="preset-grid">
+              <button class="preset-btn" id="preset-engine">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+                <span>فحص المحرك</span>
+              </button>
+              <button class="preset-btn" id="preset-explode">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                  <polyline points="2 17 12 22 22 17"/>
+                  <polyline points="2 12 12 17 22 12"/>
+                </svg>
+                <span>تفكيك كامل</span>
+              </button>
+              <button class="preset-btn" id="preset-xray">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span>هيكل شفاف</span>
+              </button>
+              <button class="preset-btn" id="preset-normal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                  <path d="M3 3v5h5"/>
+                </svg>
+                <span>الوضع العادي</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-style">
+            <div class="section-heading">
+              <h2>شكل التطبيق</h2>
+              <span>اختر النمط</span>
+            </div>
+
+            <div class="theme-grid">
+              <button class="theme-option active" id="theme-red-black" data-theme-choice="red-black">
+                <div class="theme-preview">
+                  <span style="background:#0a0a0c"></span>
+                  <span style="background:#dc2626"></span>
+                </div>
+                <span>أحمر وأسود</span>
+              </button>
+              <button class="theme-option" id="theme-bw" data-theme-choice="bw">
+                <div class="theme-preview">
+                  <span style="background:#000000"></span>
+                  <span style="background:#ffffff"></span>
+                </div>
+                <span>أسود وأبيض</span>
+              </button>
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-row">
+                <span>لون طلاء السيارة</span>
+              </div>
+              <div class="color-grid" id="color-row">
+                <button class="color-dot active" style="background:#cc1111" data-color="#cc1111" title="أحمر"></button>
+                <button class="color-dot" style="background:#141418" data-color="#141418" title="أسود"></button>
+                <button class="color-dot" style="background:#7f1d1d" data-color="#7f1d1d" title="عنابي"></button>
+                <button class="color-dot" style="background:#3f3f46" data-color="#3f3f46" title="تيتانيوم"></button>
+                <button class="color-dot" style="background:#e8eaee" data-color="#e8eaee" title="أبيض لؤلؤي"></button>
+                <button class="color-dot" style="background:#1d4ed8" data-color="#1d4ed8" title="أزرق"></button>
+              </div>
+            </div>
+
+            <button class="uber-btn-primary" id="btn-upload-sheet">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span>رفع مجسم سيارة خاص (.GLB)</span>
+            </button>
+          </div>
+        </div>
+
+        <nav class="bottom-nav">
+          <button class="nav-item active" data-tab="tab-parts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span>القطع</span>
+          </button>
+
+          <button class="nav-item" data-tab="tab-controls">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14"/>
+              <line x1="4" y1="10" x2="4" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12" y2="3"/>
+              <line x1="20" y1="21" x2="20" y2="16"/>
+              <line x1="20" y1="12" x2="20" y2="3"/>
+              <line x1="2" y1="14" x2="6" y2="14"/>
+              <line x1="10" y1="8" x2="14" y2="8"/>
+              <line x1="18" y1="16" x2="22" y2="16"/>
+            </svg>
+            <span>التحكم</span>
+          </button>
+
+          <button class="nav-item" data-tab="tab-style">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="9" cy="10" r="1.2" fill="currentColor"/>
+              <circle cx="15" cy="10" r="1.2" fill="currentColor"/>
+              <circle cx="12" cy="15" r="1.2" fill="currentColor"/>
+            </svg>
+            <span>المظهر</span>
+          </button>
+        </nav>
+
+        <div class="home-indicator"><span></span></div>
+      </section>
+    </div>
+
+    <input type="file" id="file-input" accept=".glb,.gltf" />
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const ICONS = {
+      car: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2.2-5.2A2 2 0 0 0 15 5.5H9a2 2 0 0 0-1.8 1.3L5 12v5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/><line x1="6.5" y1="12" x2="17.5" y2="12"/></svg>`,
+      arrowLeft: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
+      engine: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+      gearbox: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      battery: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><polyline points="11 9.5 9.5 12 12.5 12 11 14.5"/></svg>`,
+      radiator: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>`,
+      exhaust: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6a2 2 0 0 0 2-2V8a2 2 0 0 1 2-2h6"/><path d="M4 18h9a3 3 0 0 0 3-3v-3a2 2 0 0 1 2-2h2"/></svg>`,
+      fuel: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
+      body: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+      wheels: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="21"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></svg>`,
+      glass: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="16" x2="13" y2="10"/><line x1="13" y1="16" x2="17" y2="12"/></svg>`,
+      interior: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-5a5 5 0 0 1 10 0v5"/><path d="M5 18h14"/><path d="M9 8V5a3 3 0 0 1 6 0v3"/></svg>`,
+      custom: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`
+    };
+
+    const CAR_FLEET = [
+      {
+        id: 'ferrari-458',
+        name: 'Ferrari 458 Italia',
+        category: 'رياضية',
+        year: '2024',
+        spec: 'V8 سعة 4.5 لتر • 570 حصان',
+        engineTitle: 'محرك V8 سعة 4.5 لتر',
+        engineShort: '570 حصان • تنفس طبيعي',
+        color: '#cc1111',
+        metalness: 0.62,
+        roughness: 0.2,
+        clearcoat: 1.0,
+        camPos: [4.5, 2.0, 4.7]
+      },
+      {
+        id: 'pista-black',
+        name: '488 Pista Black Edition',
+        category: 'حلبة',
+        year: '2025',
+        spec: 'V8 توين تيربو • 710 حصان',
+        engineTitle: 'محرك V8 توين تيربو 3.9L',
+        engineShort: '710 حصان • شحن مزدوج',
+        color: '#141418',
+        metalness: 0.5,
+        roughness: 0.36,
+        clearcoat: 0.45,
+        camPos: [-4.4, 1.9, 4.5]
+      },
+      {
+        id: 'f8-white',
+        name: 'F8 Tributo Pearl',
+        category: 'فاخرة',
+        year: '2025',
+        spec: 'V8 سعة 3.9 لتر • 720 حصان',
+        engineTitle: 'محرك V8 تريبوتو 3.9L',
+        engineShort: '720 حصان • عزم 770 نيوتن',
+        color: '#e8eaee',
+        metalness: 0.38,
+        roughness: 0.16,
+        clearcoat: 1.0,
+        camPos: [4.2, 2.1, -4.3]
+      },
+      {
+        id: 'gt-corsa',
+        name: 'GT Corsa Crimson',
+        category: 'رياضية',
+        year: '2026',
+        spec: 'V12 تنفس طبيعي • 780 حصان',
+        engineTitle: 'محرك V12 سعة 6.5 لتر',
+        engineShort: '780 حصان • أداء سباقات',
+        color: '#7f1d1d',
+        metalness: 0.72,
+        roughness: 0.22,
+        clearcoat: 1.0,
+        camPos: [-4.6, 1.75, -4.2]
+      },
+      {
+        id: 'shadow-hybrid',
+        name: 'Night Shadow Hybrid RS',
+        category: 'هجينة',
+        year: '2026',
+        spec: 'V8 هجين + كهرباء • 830 حصان',
+        engineTitle: 'منظومة V8 هجينة كهربائية',
+        engineShort: '830 حصان • دفع رباعي ذكي',
+        color: '#3f3f46',
+        metalness: 0.78,
+        roughness: 0.28,
+        clearcoat: 0.8,
+        camPos: [4.8, 2.2, 3.9]
+      }
+    ];
+
+    let activeCarId = CAR_FLEET[0].id;
+    let activeTheme = 'red-black';
+    let activeFilter = 'all';
+
+    function updateClock() {
+      const now = new Date();
+      const h = now.getHours() % 12 || 12;
+      const m = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clock-time').textContent = `${h}:${m}`;
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.05, 100);
+    camera.position.set(4.5, 2.0, 4.7);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2 - 0.02;
+    controls.minDistance = 1.1;
+    controls.maxDistance = 11;
+    controls.target.set(0, 0.55, 0);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 2.3);
+    dirLight.position.set(5, 9, 5);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    scene.add(dirLight);
+
+    const rimLight = new THREE.DirectionalLight(0xef4444, 1.1);
+    rimLight.position.set(-5, 3.5, -5);
+    scene.add(rimLight);
+
+    let grid = new THREE.GridHelper(16, 32, 0x7f1d1d, 0x26262c);
+    grid.material.opacity = 0.45;
+    grid.material.transparent = true;
+    scene.add(grid);
+
+    const darkFloorMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.72, metalness: 0.15 });
+    const lightFloorMat = new THREE.ShadowMaterial({ opacity: 0.14 });
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(6.5, 64), darkFloorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.005;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    let carRoot = new THREE.Group();
+    scene.add(carRoot);
+
+    let registeredParts = [];
+    let bodyMaterials = [];
+    let selectedPart = null;
+    let isIsolated = false;
+    let xrayActive = false;
+    let cameraGoal = null;
+    let targetGoal = null;
+    let sheetState = 0;
+
+    const homeScreen = document.getElementById('home-screen');
+    const homeCarsList = document.getElementById('home-cars-list');
+    const homeSearchInput = document.getElementById('home-search-input');
+    const loaderEl = document.getElementById('loader');
+    const loaderText = document.getElementById('loader-text');
+    const loaderSub = document.getElementById('loader-sub');
+    const partsListEl = document.getElementById('parts-list');
+    const partsCountEl = document.getElementById('parts-count');
+    const partsListView = document.getElementById('parts-list-view');
+    const detailView = document.getElementById('detail-view');
+    const searchInput = document.getElementById('search-input');
+    const sliderOpacity = document.getElementById('slider-opacity');
+    const opacityVal = document.getElementById('opacity-val');
+    const sliderExplode = document.getElementById('slider-explode');
+    const explodeVal = document.getElementById('explode-val');
+    const btnXray = document.getElementById('btn-xray');
+    const btnQuickExplode = document.getElementById('btn-quick-explode');
+    const btnReset = document.getElementById('btn-reset');
+    const btnBackHome = document.getElementById('btn-back-home');
+    const btnThemeHome = document.getElementById('btn-theme-home');
+    const btnThemeQuick = document.getElementById('btn-theme-quick');
+    const btnUploadHome = document.getElementById('btn-upload-home');
+    const btnUploadSheet = document.getElementById('btn-upload-sheet');
+    const fileInput = document.getElementById('file-input');
+    const bottomSheet = document.getElementById('bottom-sheet');
+    const sheetHandle = document.getElementById('sheet-handle');
+    const inspTitle = document.getElementById('insp-title');
+    const inspCategory = document.getElementById('insp-category');
+    const inspDesc = document.getElementById('insp-desc');
+    const btnIsolate = document.getElementById('btn-isolate');
+    const btnIsolateText = document.getElementById('btn-isolate-text');
+    const btnShowAll = document.getElementById('btn-show-all');
+    const btnBackList = document.getElementById('btn-back-list');
+
+    function syncCanvasSize() {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    new ResizeObserver(syncCanvasSize).observe(container);
+    window.addEventListener('resize', syncCanvasSize);
+
+    function applyTheme(theme) {
+      activeTheme = theme;
+      document.body.dataset.theme = theme;
+
+      document.querySelectorAll('.theme-option').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.themeChoice === theme);
+      });
+
+      scene.remove(grid);
+      if (theme === 'bw') {
+        grid = new THREE.GridHelper(16, 32, 0xcbd5e1, 0xe2e8f0);
+        grid.material.opacity = 0.55;
+        grid.material.transparent = true;
+        floor.material = lightFloorMat;
+        rimLight.color.setHex(0xeef2ff);
+        rimLight.intensity = 0.9;
+        renderer.toneMappingExposure = 1.08;
+      } else {
+        grid = new THREE.GridHelper(16, 32, 0x7f1d1d, 0x26262c);
+        grid.material.opacity = 0.45;
+        grid.material.transparent = true;
+        floor.material = darkFloorMat;
+        rimLight.color.setHex(0xef4444);
+        rimLight.intensity = 1.1;
+        renderer.toneMappingExposure = 1.15;
+      }
+      scene.add(grid);
+    }
+
+    function openHomeMenu() {
+      homeScreen.classList.remove('hidden');
+    }
+
+    function openCarViewer(carId) {
+      const car = CAR_FLEET.find((c) => c.id === carId);
+      if (!car) return;
+      activeCarId = car.id;
+
+      showAllParts();
+      setBodyOpacity(100);
+      setExplode(0);
+      selectedPart = null;
+      showListView();
+      switchTab('tab-parts');
+
+      const c = new THREE.Color(car.color);
+      bodyMaterials.forEach((m) => {
+        if (m.color) m.color.copy(c);
+        if ('metalness' in m) m.metalness = car.metalness;
+        if ('roughness' in m) m.roughness = car.roughness;
+        if ('clearcoat' in m) m.clearcoat = car.clearcoat;
+        m.needsUpdate = true;
+      });
+
+      document.querySelectorAll('.color-dot').forEach((dot) => {
+        dot.classList.toggle('active', dot.dataset.color.toLowerCase() === car.color.toLowerCase());
+      });
+
+      const eng = registeredParts.find((p) => p.id === 'engine');
+      if (eng) {
+        eng.name = car.engineTitle;
+        eng.shortDesc = car.engineShort;
+      }
+
+      document.getElementById('car-badge-text').textContent = car.name;
+      renderPartsList(searchInput.value);
+
+      targetGoal = new THREE.Vector3(0, 0.55, 0);
+      cameraGoal = new THREE.Vector3(...car.camPos);
+
+      homeScreen.classList.add('hidden');
+      setTimeout(syncCanvasSize, 50);
+    }
+
+    function renderHomeCars() {
+      const q = homeSearchInput.value.trim().toLowerCase();
+      const filtered = CAR_FLEET.filter((car) => {
+        const matchesCat = activeFilter === 'all' || car.category === activeFilter;
+        const matchesQuery =
+          !q ||
+          car.name.toLowerCase().includes(q) ||
+          car.spec.toLowerCase().includes(q) ||
+          car.category.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      homeCarsList.innerHTML = '';
+
+      filtered.forEach((car) => {
+        const card = document.createElement('div');
+        card.className = 'car-menu-card';
+        card.dataset.carId = car.id;
+        card.innerHTML = `
+          <div class="car-card-top">
+            <div class="car-thumb">
+              ${ICONS.car}
+              <span class="car-color-dot" style="background:${car.color}"></span>
+            </div>
+            <div class="car-card-info">
+              <div class="car-card-title">${car.name}</div>
+              <div class="car-card-spec">${car.spec}</div>
+            </div>
+          </div>
+          <div class="car-card-footer">
+            <div class="car-tags">
+              <span class="car-badge-pill">${car.category}</span>
+              <span class="car-badge-subtle">${car.year}</span>
+            </div>
+            <span class="enter-3d-label">
+              <span>معاينة 3D</span>
+              ${ICONS.arrowLeft}
+            </span>
+          </div>
+        `;
+        card.addEventListener('click', () => openCarViewer(car.id));
+        homeCarsList.appendChild(card);
+      });
+    }
+
+    function createInternalMechanicalParts() {
+      const internals = new THREE.Group();
+      internals.name = 'internal_mechanics';
+
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 });
+      const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.35 });
+      const redValveMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.5, roughness: 0.3 });
+      const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.28 });
+      const batteryMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.2, roughness: 0.6 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.12 });
+
+      const engineGroup = new THREE.Group();
+      engineGroup.position.set(0, 0.52, 0.85);
+      engineGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.72), metalMat));
+      for (const side of [-1, 1]) {
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.68), redValveMat);
+        head.position.set(side * 0.24, 0.18, 0);
+        head.rotation.z = side * -0.45;
+        engineGroup.add(head);
+        for (let i = 0; i < 4; i++) {
+          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.26, 12), chromeMat);
+          pipe.position.set(side * 0.14, 0.28, -0.22 + i * 0.15);
+          pipe.rotation.z = side * 0.45;
+          engineGroup.add(pipe);
+        }
+      }
+      const plenum = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.58), darkMetalMat);
+      plenum.position.set(0, 0.34, 0);
+      engineGroup.add(plenum);
+      internals.add(engineGroup);
+
+      const gearboxGroup = new THREE.Group();
+      gearboxGroup.position.set(0, 0.42, 1.48);
+      const gearMain = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.52, 16), darkMetalMat);
+      gearMain.rotation.x = Math.PI / 2;
+      gearboxGroup.add(gearMain);
+      const diff = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.22, 0.24), metalMat);
+      diff.position.set(0, 0, 0.08);
+      gearboxGroup.add(diff);
+      internals.add(gearboxGroup);
+
+      const exhaustGroup = new THREE.Group();
+      exhaustGroup.position.set(0, 0.32, 1.55);
+      const muffler = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.72, 16), chromeMat);
+      muffler.rotation.z = Math.PI / 2;
+      muffler.position.set(0, 0, 0.35);
+      exhaustGroup.add(muffler);
+      for (const offset of [-0.11, 0, 0.11]) {
+        const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.25, 16), chromeMat);
+        tip.rotation.x = Math.PI / 2;
+        tip.position.set(offset, 0, 0.5);
+        exhaustGroup.add(tip);
+      }
+      for (const side of [-0.26, 0.26]) {
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.65, 12), copperMat);
+        pipe.rotation.x = Math.PI / 2;
+        pipe.position.set(side, 0.04, 0);
+        exhaustGroup.add(pipe);
+      }
+      internals.add(exhaustGroup);
+
+      const radiatorGroup = new THREE.Group();
+      radiatorGroup.position.set(0, 0.42, -1.65);
+      const radCore = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.36, 0.09), metalMat);
+      radCore.rotation.x = 0.25;
+      radiatorGroup.add(radCore);
+      for (const side of [-0.24, 0.24]) {
+        const fanRing = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.018, 10, 24), darkMetalMat);
+        fanRing.position.set(side, 0, 0.07);
+        fanRing.rotation.x = 0.25;
+        radiatorGroup.add(fanRing);
+      }
+      internals.add(radiatorGroup);
+
+      const batteryGroup = new THREE.Group();
+      batteryGroup.position.set(0.35, 0.46, -1.2);
+      batteryGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.2), batteryMat));
+      const posPole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.05, 10), redValveMat);
+      posPole.position.set(-0.08, 0.13, 0);
+      const negPole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.05, 10), chromeMat);
+      negPole.position.set(0.08, 0.13, 0);
+      batteryGroup.add(posPole, negPole);
+      internals.add(batteryGroup);
+
+      const fuelGroup = new THREE.Group();
+      fuelGroup.position.set(0, 0.44, 0.35);
+      fuelGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.26, 0.24), darkMetalMat));
+      internals.add(fuelGroup);
+
+      return { internals, map: { engineGroup, gearboxGroup, exhaustGroup, radiatorGroup, batteryGroup, fuelGroup } };
+    }
+
+    function makePart(id, iconSvg, name, category, isInternal, shortDesc, desc, objects, explodeVec) {
+      const basePositions = new Map();
+      objects.forEach((obj) => {
+        basePositions.set(obj, obj.position.clone());
+        obj.traverse((child) => {
+          if (child.isMesh) {
+            child.userData.partId = id;
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
+      });
+      return { id, iconSvg, name, category, isInternal, shortDesc, desc, objects, basePositions, explodeVec };
+    }
+
+    function loadBaseCarModel() {
+      const dracoLoader = new DRACOLoader();
+      dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/');
+      const loader = new GLTFLoader();
+      loader.setDRACOLoader(dracoLoader);
+
+      loader.load(
+        'https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/models/gltf/ferrari.glb',
+        (gltf) => {
+          clearCar();
+          const model = gltf.scene.children[0] || gltf.scene;
+          carRoot.add(model);
+
+          const bodyMeshes = [];
+          const glassMeshes = [];
+          const wheelMeshes = [];
+          const interiorMeshes = [];
+          bodyMaterials = [];
+
+          const currentCar = CAR_FLEET.find((c) => c.id === activeCarId) || CAR_FLEET[0];
+          const paintMat = new THREE.MeshPhysicalMaterial({
+            color: new THREE.Color(currentCar.color),
+            metalness: currentCar.metalness,
+            roughness: currentCar.roughness,
+            clearcoat: currentCar.clearcoat,
+            clearcoatRoughness: 0.05
+          });
+          bodyMaterials.push(paintMat);
+
+          const glassMat = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            metalness: 0.15,
+            roughness: 0.05,
+            transmission: 0.88,
+            transparent: true,
+            opacity: 0.5
+          });
+
+          model.traverse((child) => {
+            if (!child.isMesh) return;
+            const n = (child.name || '').toLowerCase();
+            const mName = (child.material?.name || '').toLowerCase();
+            if (n.includes('body') || mName.includes('body') || mName.includes('paint')) {
+              child.material = paintMat;
+              bodyMeshes.push(child);
+            } else if (n.includes('glass') || mName.includes('glass')) {
+              child.material = glassMat;
+              glassMeshes.push(child);
+            } else if (n.includes('wheel') || n.includes('rim') || n.includes('tire') || n.includes('brake')) {
+              wheelMeshes.push(child);
+            } else {
+              interiorMeshes.push(child);
+            }
+          });
+
+          const wheelGroups = [];
+          ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'].forEach((wName) => {
+            const wg = model.getObjectByName(wName);
+            if (wg) wheelGroups.push(wg);
+          });
+
+          const { internals, map } = createInternalMechanicalParts();
+          carRoot.add(internals);
+
+          registeredParts = [
+            makePart('engine', ICONS.engine, currentCar.engineTitle, 'قطعة داخلية', true, currentCar.engineShort, 'محرك مثبت في المنتصف الخلفي للسيارة لتحقيق توازن مثالي وأداء فائق.', [map.engineGroup], new THREE.Vector3(0, 0.95, 0.35)),
+            makePart('gearbox', ICONS.gearbox, 'علبة التروس (F1 DCT)', 'قطعة داخلية', true, '7 سرعات • مزدوج القابض', 'ناقل حركة أوتوماتيكي بـ 7 سرعات مزدوج القابض لتبديل فائق السرعة دون فقدان العزم.', [map.gearboxGroup], new THREE.Vector3(0, 0.45, 0.95)),
+            makePart('battery', ICONS.battery, 'البطارية (12V)', 'قطعة داخلية', true, 'تغذية الأنظمة الكهربائية', 'بطارية 12 فولت مثبتة في المقدمة لتغذية أنظمة التشغيل والإلكترونيات والحساسات.', [map.batteryGroup], new THREE.Vector3(0.65, 0.6, -0.65)),
+            makePart('radiator', ICONS.radiator, 'الراديتر ونظام التبريد', 'قطعة داخلية', true, 'مبرد أمامي بمراوح مزدوجة', 'مبرد أمامي عالي الكفاءة مع مراوح مزدوجة للحفاظ على درجة حرارة المحرك المثالية.', [map.radiatorGroup], new THREE.Vector3(0, 0.35, -1.1)),
+            makePart('exhaust', ICONS.exhaust, 'نظام العادم الثلاثي', 'قطعة داخلية', true, '3 مخارج رياضية خلفية', 'نظام عادم رياضي بـ 3 مخارج خلفية لتقليل الضغط العكسي وتحسين الأداء والصوت.', [map.exhaustGroup], new THREE.Vector3(0, 0.25, 1.25)),
+            makePart('fuel', ICONS.fuel, 'خزان الوقود', 'قطعة داخلية', true, 'سعة 86 لتر • وسط الشاصي', 'خزان وقود بسعة 86 لتراً موضوع خلف المقاعد مباشرة لتوزيع مثالي للوزن.', [map.fuelGroup], new THREE.Vector3(0, 0.65, 0)),
+            makePart('body', ICONS.body, 'الهيكل الخارجي', 'خارجي', false, 'ألمنيوم خفيف • انسيابي', 'هيكل مصنوع من الألمنيوم الخفيف بتصميم انسيابي يقلل مقاومة الهواء.', bodyMeshes.length ? bodyMeshes : [model], new THREE.Vector3(0, 0.8, 0)),
+            makePart('wheels', ICONS.wheels, 'العجلات والمكابح', 'خارجي', false, 'جنوط 20 إنش • كربون سيراميك', 'جنوط رياضية مقاس 20 إنش مع أقراص مكابح كربون-سيراميك عالية الأداء.', wheelGroups.length ? wheelGroups : wheelMeshes, new THREE.Vector3(0, -0.25, 0)),
+            makePart('glass', ICONS.glass, 'الزجاج والمقصورة', 'خارجي', false, 'زجاج شفاف يكشف المحرك', 'الزجاج الأمامي والخلفي الشفاف الذي يكشف حجرة المحرك الخلفية.', glassMeshes, new THREE.Vector3(0, 1.05, 0)),
+            makePart('interior', ICONS.interior, 'المقصورة الداخلية', 'قطعة داخلية', true, 'مقاعد رياضية ومقود F1', 'المقاعد الرياضية الجلدية، المقود المزود بأزرار التحكم، ولوحة القيادة.', interiorMeshes, new THREE.Vector3(0, 0.4, 0))
+          ].filter((p) => p.objects.length > 0);
+
+          renderPartsList();
+          hideLoader();
+        },
+        (xhr) => {
+          if (xhr.total) {
+            loaderSub.textContent = `جاري التحميل... ${Math.round((xhr.loaded / xhr.total) * 100)}%`;
+          }
+        },
+        (err) => {
+          console.error(err);
+          loaderSub.textContent = 'تعذر التحميل من الإنترنت';
+          hideLoader();
+        }
+      );
+    }
+
+    function loadCustomGLB(file) {
+      homeScreen.classList.add('hidden');
+      showLoader(`جاري تحميل ${file.name}`, 'استخراج قطع المجسم...');
+      const url = URL.createObjectURL(file);
+      const dracoLoader = new DRACOLoader();
+      dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/');
+      const loader = new GLTFLoader();
+      loader.setDRACOLoader(dracoLoader);
+
+      loader.load(
+        url,
+        (gltf) => {
+          clearCar();
+          const root = gltf.scene;
+          const box = new THREE.Box3().setFromObject(root);
+          const size = box.getSize(new THREE.Vector3());
+          const scale = 4.3 / (Math.max(size.x, size.y, size.z) || 1);
+          root.scale.setScalar(scale);
+
+          const scaledBox = new THREE.Box3().setFromObject(root);
+          const center = scaledBox.getCenter(new THREE.Vector3());
+          root.position.set(-center.x, -scaledBox.min.y, -center.z);
+          carRoot.add(root);
+
+          bodyMaterials = [];
+          const meshList = [];
+          root.traverse((child) => {
+            if (child.isMesh) {
+              meshList.push(child);
+              const mats = Array.isArray(child.material) ? child.material : [child.material];
+              mats.forEach((m) => m && !bodyMaterials.includes(m) && bodyMaterials.push(m));
+            }
+          });
+
+          registeredParts = meshList.slice(0, 40).map((mesh, idx) => {
+            const dir = new THREE.Vector3();
+            new THREE.Box3().setFromObject(mesh).getCenter(dir);
+            dir.y = Math.max(0.2, dir.y);
+            dir.normalize().multiplyScalar(0.8);
+            return makePart(`custom_${idx}`, ICONS.custom, mesh.name || `قطعة #${idx + 1}`, 'قطعة من المجسم', true, 'اضغط للمعاينة والعزل', `قطعة ثلاثية الأبعاد مستخرجة من الملف (${file.name}).`, [mesh], dir);
+          });
+
+          document.getElementById('car-badge-text').textContent = file.name.replace(/\.(glb|gltf)$/i, '').slice(0, 18);
+          renderPartsList();
+          resetView();
+          switchTab('tab-parts');
+          hideLoader();
+          URL.revokeObjectURL(url);
+        },
+        undefined,
+        () => {
+          alert('تعذر قراءة الملف. تأكد أنه بصيغة .glb أو .gltf صالحة.');
+          hideLoader();
+        }
+      );
+    }
+
+    function clearCar() {
+      while (carRoot.children.length) carRoot.remove(carRoot.children[0]);
+      registeredParts = [];
+      selectedPart = null;
+      isIsolated = false;
+      showListView();
+    }
+
+    function showLoader(t, s) {
+      loaderText.textContent = t;
+      loaderSub.textContent = s;
+      loaderEl.classList.remove('hidden');
+    }
+    function hideLoader() {
+      loaderEl.classList.add('hidden');
+    }
+
+    function renderPartsList(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      const filtered = registeredParts.filter(
+        (p) => !q || p.name.toLowerCase().includes(q) || p.shortDesc.toLowerCase().includes(q)
+      );
+
+      partsCountEl.textContent = `${filtered.length} قطعة`;
+      partsListEl.innerHTML = '';
+
+      filtered.forEach((part) => {
+        const card = document.createElement('div');
+        card.className = 'part-card' + (selectedPart?.id === part.id ? ' selected' : '');
+        card.dataset.id = part.id;
+        card.innerHTML = `
+          <div class="part-icon">${part.iconSvg}</div>
+          <div class="part-info">
+            <div class="part-title">${part.name}</div>
+            <div class="part-sub">${part.shortDesc}</div>
+          </div>
+          <span class="part-pill ${part.isInternal ? 'internal' : ''}">${part.isInternal ? 'داخلي' : 'خارجي'}</span>
+        `;
+        card.addEventListener('click', () => selectPart(part.id, true));
+        partsListEl.appendChild(card);
+      });
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === tabId));
+    }
+
+    function showListView() {
+      detailView.classList.remove('visible');
+      partsListView.style.display = 'block';
+    }
+
+    function selectPart(partId, focusCamera = true) {
+      const part = registeredParts.find((p) => p.id === partId);
+      if (!part) return;
+
+      selectedPart = part;
+      switchTab('tab-parts');
+
+      if (part.isInternal && Number(sliderOpacity.value) > 35) {
+        setBodyOpacity(18);
+      }
+
+      inspTitle.textContent = part.name;
+      inspCategory.textContent = part.category;
+      inspDesc.textContent = part.desc;
+      partsListView.style.display = 'none';
+      detailView.classList.add('visible');
+
+      btnIsolateText.textContent = isIsolated ? 'إظهار السيارة بالكامل' : 'عزل القطعة ومعاينتها 3D';
+
+      if (focusCamera) {
+        const box = new THREE.Box3();
+        part.objects.forEach((obj) => box.expandByObject(obj));
+        if (!box.isEmpty()) {
+          const center = box.getCenter(new THREE.Vector3());
+          const size = box.getSize(new THREE.Vector3());
+          const dist = Math.max(size.length() * 1.9, 1.65);
+          targetGoal = center.clone();
+          const dir = camera.position.clone().sub(controls.target).normalize();
+          cameraGoal = center.clone().add(dir.multiplyScalar(dist));
+          cameraGoal.y = Math.max(cameraGoal.y, 0.7);
+        }
+      }
+    }
+
+    function setBodyOpacity(pct) {
+      sliderOpacity.value = pct;
+      opacityVal.textContent = `${pct}%`;
+      const alpha = pct / 100;
+      xrayActive = pct < 50;
+      btnXray.classList.toggle('active', xrayActive);
+      document.getElementById('xray-label').textContent = xrayActive ? 'إيقاف X-Ray' : 'رؤية الداخل (X-Ray)';
+
+      const bodyPart = registeredParts.find((p) => p.id === 'body');
+      const targetMats = new Set(bodyMaterials);
+      if (bodyPart) {
+        bodyPart.objects.forEach((obj) => {
+          obj.visible = pct > 0 && (!isIsolated || selectedPart?.id === 'body');
+          obj.traverse((c) => {
+            if (c.isMesh && c.material) {
+              (Array.isArray(c.material) ? c.material : [c.material]).forEach((m) => targetMats.add(m));
+            }
+          });
+        });
+      }
+
+      targetMats.forEach((mat) => {
+        mat.transparent = alpha < 0.99;
+        mat.opacity = Math.max(0.05, alpha);
+        mat.depthWrite = alpha >= 0.99;
+        mat.needsUpdate = true;
+      });
+    }
+
+    function setExplode(pct) {
+      sliderExplode.value = pct;
+      explodeVal.textContent = `${pct}%`;
+      btnQuickExplode.classList.toggle('active', pct > 0);
+      const factor = pct / 100;
+
+      registeredParts.forEach((part) => {
+        part.objects.forEach((obj) => {
+          const base = part.basePositions.get(obj);
+          if (base) obj.position.copy(base).addScaledVector(part.explodeVec, factor);
+        });
+      });
+    }
+
+    function toggleIsolate() {
+      if (!selectedPart) return;
+      if (isIsolated) {
+        showAllParts();
+      } else {
+        isIsolated = true;
+        registeredParts.forEach((part) => {
+          const show = part.id === selectedPart.id;
+          part.objects.forEach((obj) => (obj.visible = show));
+        });
+        btnIsolateText.textContent = 'إظهار السيارة بالكامل';
+        selectPart(selectedPart.id, true);
+      }
+    }
+
+    function showAllParts() {
+      isIsolated = false;
+      registeredParts.forEach((part) => part.objects.forEach((obj) => (obj.visible = true)));
+      setBodyOpacity(Number(sliderOpacity.value));
+      btnIsolateText.textContent = 'عزل القطعة ومعاينتها 3D';
+    }
+
+    function resetView() {
+      showAllParts();
+      setBodyOpacity(100);
+      setExplode(0);
+      selectedPart = null;
+      showListView();
+      renderPartsList(searchInput.value);
+      const currentCar = CAR_FLEET.find((c) => c.id === activeCarId) || CAR_FLEET[0];
+      targetGoal = new THREE.Vector3(0, 0.55, 0);
+      cameraGoal = new THREE.Vector3(...currentCar.camPos);
+    }
+
+    homeSearchInput.addEventListener('input', renderHomeCars);
+
+    document.getElementById('filter-chips').addEventListener('click', (e) => {
+      const chip = e.target.closest('.filter-chip');
+      if (!chip) return;
+      activeFilter = chip.dataset.filter;
+      document.querySelectorAll('.filter-chip').forEach((c) => c.classList.toggle('active', c === chip));
+      renderHomeCars();
+    });
+
+    btnBackHome.addEventListener('click', openHomeMenu);
+
+    const toggleTheme = () => applyTheme(activeTheme === 'red-black' ? 'bw' : 'red-black');
+    btnThemeHome.addEventListener('click', toggleTheme);
+    btnThemeQuick.addEventListener('click', toggleTheme);
+
+    document.querySelectorAll('.theme-option').forEach((btn) => {
+      btn.addEventListener('click', () => applyTheme(btn.dataset.themeChoice));
+    });
+
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    sheetHandle.addEventListener('click', () => {
+      sheetState = sheetState === 0 ? 1 : 0;
+      bottomSheet.classList.toggle('expanded', sheetState === 1);
+      setTimeout(syncCanvasSize, 300);
+    });
+
+    searchInput.addEventListener('input', (e) => renderPartsList(e.target.value));
+    sliderOpacity.addEventListener('input', (e) => setBodyOpacity(Number(e.target.value)));
+    sliderExplode.addEventListener('input', (e) => setExplode(Number(e.target.value)));
+
+    btnXray.addEventListener('click', () => setBodyOpacity(xrayActive ? 100 : 18));
+    btnQuickExplode.addEventListener('click', () => setExplode(Number(sliderExplode.value) > 0 ? 0 : 75));
+    btnReset.addEventListener('click', resetView);
+    btnIsolate.addEventListener('click', toggleIsolate);
+    btnShowAll.addEventListener('click', showAllParts);
+    btnBackList.addEventListener('click', () => {
+      showListView();
+      renderPartsList(searchInput.value);
+    });
+
+    document.getElementById('preset-engine').addEventListener('click', () => {
+      setBodyOpacity(18);
+      setExplode(25);
+      selectPart('engine', true);
+    });
+    document.getElementById('preset-explode').addEventListener('click', () => {
+      setBodyOpacity(35);
+      setExplode(90);
+    });
+    document.getElementById('preset-xray').addEventListener('click', () => setBodyOpacity(18));
+    document.getElementById('preset-normal').addEventListener('click', resetView);
+
+    btnUploadHome.addEventListener('click', () => fileInput.click());
+    btnUploadSheet.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files?.[0]) loadCustomGLB(e.target.files[0]);
+    });
+
+    document.getElementById('color-row').addEventListener('click', (e) => {
+      const btn = e.target.closest('.color-dot');
+      if (!btn) return;
+      document.querySelectorAll('.color-dot').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const color = new THREE.Color(btn.dataset.color);
+      bodyMaterials.forEach((m) => m.color && m.color.copy(color));
+    });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+      cameraGoal = null;
+      targetGoal = null;
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const hits = raycaster.intersectObjects(carRoot.children, true);
+      for (const hit of hits) {
+        if (!hit.object.visible) continue;
+        if (xrayActive && hit.object.userData.partId === 'body') continue;
+        if (hit.object.userData.partId) {
+          selectPart(hit.object.userData.partId, true);
+          break;
+        }
+      }
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (cameraGoal && targetGoal) {
+        camera.position.lerp(cameraGoal, 0.08);
+        controls.target.lerp(targetGoal, 0.08);
+        if (camera.position.distanceTo(cameraGoal) < 0.04) {
+          cameraGoal = null;
+          targetGoal = null;
+        }
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    renderHomeCars();
+    animate();
+    loadBaseCarModel();
+  </script>
+</body>
+</html>
